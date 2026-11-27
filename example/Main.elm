@@ -6,7 +6,7 @@ import Browser.Navigation as Navigation
 import Html exposing (Html)
 import Html.Attributes as Attr
 import Html.Events as Events
-import SimpleTimer as SimpleTimer exposing (SimpleTimer)
+import SimpleTimer as SimpleTimer exposing (Timer)
 import Task
 import Time exposing (Posix)
 
@@ -19,6 +19,8 @@ type Msg
     = Frame Posix
     | StartClicked
     | StartTimer Posix
+    | PauseTimer
+    | CancelTimer
 
 
 
@@ -40,7 +42,7 @@ rightOf left right =
 
 
 type alias Model =
-    SimpleTimer
+    Timer
 
 
 
@@ -49,7 +51,7 @@ type alias Model =
 
 init : ( Model, Cmd Msg )
 init =
-    ( SimpleTimer.create <| 3000, Cmd.none )
+    (SimpleTimer.create 3000, Cmd.none )
 
 
 
@@ -64,6 +66,10 @@ update msg model =
 
         StartTimer now ->
             ( SimpleTimer.start now model, Cmd.none )
+        PauseTimer ->
+            (SimpleTimer.pause model, Cmd.none)
+        CancelTimer ->
+            (SimpleTimer.cancel model, Cmd.none)
 
         Frame now ->
             ( SimpleTimer.tick now model, Cmd.none )
@@ -75,16 +81,17 @@ update msg model =
 
 viewTimer : Int -> Model -> Html Msg
 viewTimer width model =
-    case model.status of
-        SimpleTimer.Started _ ->
-            SimpleTimer.toSvg width model
-
-        _ ->
-            Html.div
+    if SimpleTimer.isIdle model then
+        Html.div
                 [ Attr.style "width" "500px"
                 , Attr.style "height" "500px"
                 ]
                 [ Html.text "Timer not started!" ]
+    else
+        (SimpleTimer.view width model)
+
+    
+            
 
 
 view : Model -> Html Msg
@@ -96,6 +103,12 @@ view model =
         , Html.button
             [ Events.onClick StartClicked ]
             [ Html.text "Start" ]
+        , Html.button
+            [Events.onClick PauseTimer]
+            [Html.text "Pause"]
+        , Html.button
+            [Events.onClick CancelTimer]
+            [Html.text "Cancel"]
         ]
 
 
