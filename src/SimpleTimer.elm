@@ -1,5 +1,6 @@
-module SimpleTimer exposing (Timer, cancel, create, isIdle, isPaused, isRunning, pause, start, tick, view)
+module SimpleTimer exposing (Timer, backgroundColor, borderColor, cancel, color, create, isIdle, isPaused, isRunning, pause, start, tick, view)
 
+import Color exposing (Color)
 import Html exposing (Html)
 import Svg
 import Svg.Attributes as Attr
@@ -20,6 +21,9 @@ type Timer
 type alias Properties =
     { duration : Int
     , state : State
+    , color : Color
+    , borderColor : Color
+    , backgroundColor : Color
     }
 
 
@@ -53,6 +57,33 @@ create durationInMs =
     Timer
         { duration = durationInMs
         , state = Idle
+        , color = Color.lightOrange
+        , borderColor = Color.darkOrange
+        , backgroundColor = Color.lightGrey
+        }
+
+
+color : Color -> Timer -> Timer
+color newColor (Timer properties) =
+    Timer
+        { properties
+            | color = newColor
+        }
+
+
+backgroundColor : Color -> Timer -> Timer
+backgroundColor newBackgroundColor (Timer properties) =
+    Timer
+        { properties
+            | backgroundColor = newBackgroundColor
+        }
+
+
+borderColor : Color -> Timer -> Timer
+borderColor newBorderColor (Timer properties) =
+    Timer
+        { properties
+            | borderColor = newBorderColor
         }
 
 
@@ -154,16 +185,14 @@ view width (Timer properties) =
             [ Attr.cx <| String.fromFloat center
             , Attr.cy <| String.fromFloat center
             , Attr.r <| String.fromFloat <| center - 5
-            , Attr.fill "#FF0000"
+            , Attr.fill (Color.toCssString properties.color)
             , Attr.strokeWidth "8"
-            , Attr.stroke "#000000"
+            , Attr.stroke (Color.toCssString properties.borderColor)
             ]
             []
         , Svg.path
             [ Attr.d <| createPath width fraction
-            , Attr.stroke "#000000"
-            , Attr.strokeWidth "0"
-            , Attr.fill "#EEEEEE"
+            , Attr.fill (Color.toCssString properties.backgroundColor)
             ]
             []
         ]

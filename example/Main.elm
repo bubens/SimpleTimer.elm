@@ -9,6 +9,7 @@ import Html.Events as Events
 import SimpleTimer as SimpleTimer exposing (Timer)
 import Task
 import Time exposing (Posix)
+import Color
 
 
 
@@ -51,7 +52,14 @@ type alias Model =
 
 init : ( Model, Cmd Msg )
 init =
-    (SimpleTimer.create 3000, Cmd.none )
+    let
+        timer = 
+            SimpleTimer.create 5000
+                |> SimpleTimer.color Color.lightBlue
+                |> SimpleTimer.backgroundColor Color.lightGrey
+                |> SimpleTimer.borderColor Color.darkBlue
+    in
+    (timer, Cmd.none )
 
 
 
@@ -82,9 +90,9 @@ update msg model =
 viewTimer : Int -> Model -> Html Msg
 viewTimer width model =
     if SimpleTimer.isIdle model then
-        Html.div
-                [ Attr.style "width" "500px"
-                , Attr.style "height" "500px"
+        Html.span
+                [ Attr.style "width" (String.fromInt width ++"px")
+                , Attr.style "height" (String.fromInt width++"px")
                 ]
                 [ Html.text "Timer not started!" ]
     else
@@ -98,17 +106,21 @@ view : Model -> Html Msg
 view model =
     Html.div
         []
-        [ Html.div []
-            [ viewTimer 500 model ]
-        , Html.button
-            [ Events.onClick StartClicked ]
-            [ Html.text "Start" ]
-        , Html.button
-            [Events.onClick PauseTimer]
-            [Html.text "Pause"]
-        , Html.button
-            [Events.onClick CancelTimer]
-            [Html.text "Cancel"]
+        [ Html.div [] [
+            Html.button
+                [ Events.onClick StartClicked ]
+                [ Html.text "Start" ]
+            , Html.button
+                [Events.onClick PauseTimer]
+                [Html.text "Pause"]
+            , Html.button
+                [Events.onClick CancelTimer]
+                [Html.text "Cancel"]
+        ]
+        , viewTimer 500 model
+        , viewTimer 250 model 
+        , viewTimer 125 model
+        
         ]
 
 
