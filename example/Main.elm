@@ -20,7 +20,8 @@ type Msg
     = Frame Posix
     | StartClicked
     | StartTimer Posix
-    | PauseTimer
+    | PauseClicked
+    | PauseTimer Posix
     | CancelTimer
 
 
@@ -74,8 +75,13 @@ update msg model =
 
         StartTimer now ->
             ( SimpleTimer.start now model, Cmd.none )
-        PauseTimer ->
-            (SimpleTimer.pause model, Cmd.none)
+
+        PauseClicked ->
+            (model, Task.perform PauseTimer Time.now)
+
+        PauseTimer now ->
+            (SimpleTimer.pause now model, Cmd.none)
+
         CancelTimer ->
             (SimpleTimer.cancel model, Cmd.none)
 
@@ -89,13 +95,13 @@ update msg model =
 
 viewTimer : Int -> Model -> Html Msg
 viewTimer width model =
-    if SimpleTimer.isIdle model then
+    {-if SimpleTimer.isIdle model then
         Html.span
                 [ Attr.style "width" (String.fromInt width ++"px")
                 , Attr.style "height" (String.fromInt width++"px")
                 ]
                 [ Html.text "Timer not started!" ]
-    else
+    else-}
         (SimpleTimer.view width model)
 
     
@@ -111,7 +117,7 @@ view model =
                 [ Events.onClick StartClicked ]
                 [ Html.text "Start" ]
             , Html.button
-                [Events.onClick PauseTimer]
+                [Events.onClick PauseClicked]
                 [Html.text "Pause"]
             , Html.button
                 [Events.onClick CancelTimer]

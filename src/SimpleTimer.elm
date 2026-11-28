@@ -114,13 +114,13 @@ cancel (Timer properties) =
     Timer { properties | state = Idle }
 
 
-pause : Timer -> Timer
-pause (Timer properties) =
+pause : Posix -> Timer -> Timer
+pause now (Timer properties) =
     case properties.state of
         Running started ->
             let
                 currentlyElapsed =
-                    posixToMillis started.now - posixToMillis started.started
+                    posixToMillis now - posixToMillis started.started
             in
             Timer
                 { properties
@@ -138,7 +138,7 @@ tick now (Timer properties) =
         Running started ->
             let
                 passed =
-                    posixToMillis started.now - posixToMillis started.started
+                    posixToMillis now - posixToMillis started.started
             in
             if passed >= properties.duration then
                 cancel (Timer properties)
