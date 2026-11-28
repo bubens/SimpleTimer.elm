@@ -123,9 +123,11 @@ view model =
                 [Events.onClick CancelTimer]
                 [Html.text "Cancel"]
         ]
-        , viewTimer 500 model
-        , viewTimer 250 model 
-        , viewTimer 125 model
+        , viewTimer 320 model
+        , viewTimer 160 model 
+        , viewTimer 80 model
+        , viewTimer 40 model
+        , viewTimer 20 model
         
         ]
 

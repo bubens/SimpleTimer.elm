@@ -9,9 +9,10 @@ import Time exposing (Posix, posixToMillis)
 
 
 type State
-    = Running { started : Posix, now : Posix }
+    = Idle
+    | Running { started : Posix, now : Posix }
     | Paused { elapsed : Int }
-    | Idle
+    | Completed
 
 
 type Timer
@@ -50,6 +51,11 @@ isPaused (Timer properties) =
 isIdle : Timer -> Bool
 isIdle (Timer properties) =
     properties.state == Idle
+
+
+isCompleted : Timer -> Bool
+isCompleted (Timer properties) =
+    properties.state == Completed
 
 
 create : Int -> Timer
@@ -141,7 +147,10 @@ tick now (Timer properties) =
                     posixToMillis now - posixToMillis started.started
             in
             if passed >= properties.duration then
-                cancel (Timer properties)
+                Timer
+                    { properties
+                        | state = Completed
+                    }
 
             else
                 Timer
@@ -156,20 +165,6 @@ tick now (Timer properties) =
 view : Int -> Timer -> Html msg
 view width (Timer properties) =
     let
-        ( now, started ) =
-            case properties.state of
-                Running times ->
-                    ( posixToMillis times.now, posixToMillis times.started )
-
-                Paused times ->
-                    ( times.elapsed, 0 )
-
-                _ ->
-                    ( 0, 0 )
-
-        fraction =
-            toFloat (now - started) / toFloat properties.duration
-
         viewBoxStr =
             "0 0 " ++ String.fromInt width ++ " " ++ String.fromInt width
 
@@ -181,21 +176,49 @@ view width (Timer properties) =
         , Attr.height <| String.fromInt width
         , Attr.viewBox <| viewBoxStr
         ]
-        [ Svg.circle
-            [ Attr.cx <| String.fromFloat center
-            , Attr.cy <| String.fromFloat center
-            , Attr.r <| String.fromFloat <| center - 5
-            , Attr.fill (Color.toCssString properties.color)
-            , Attr.strokeWidth "8"
-            , Attr.stroke (Color.toCssString properties.borderColor)
-            ]
-            []
-        , Svg.path
-            [ Attr.d <| createPath width fraction
-            , Attr.fill (Color.toCssString properties.backgroundColor)
-            ]
-            []
-        ]
+        (case properties.state of
+            Completed ->
+                [ Svg.circle
+                    [ Attr.cx (String.fromFloat center)
+                    , Attr.cy (String.fromFloat center)
+                    , Attr.r (String.fromFloat center)
+                    , Attr.fill (Color.toCssString properties.backgroundColor)
+                    ]
+                    []
+                ]
+
+            _ ->
+                let
+                    ( now, started ) =
+                        case properties.state of
+                            Running times ->
+                                ( posixToMillis times.now, posixToMillis times.started )
+
+                            Paused times ->
+                                ( times.elapsed, 0 )
+
+                            _ ->
+                                ( properties.duration, 0 )
+
+                    fraction =
+                        toFloat (now - started) / toFloat properties.duration
+                in
+                [ Svg.circle
+                    [ Attr.cx (String.fromFloat center)
+                    , Attr.cy (String.fromFloat center)
+                    , Attr.r (String.fromFloat (center - 5))
+                    , Attr.fill (Color.toCssString properties.color)
+                    , Attr.strokeWidth "8"
+                    , Attr.stroke (Color.toCssString properties.borderColor)
+                    ]
+                    []
+                , Svg.path
+                    [ Attr.d <| createPath width fraction
+                    , Attr.fill (Color.toCssString properties.backgroundColor)
+                    ]
+                    []
+                ]
+        )
 
 
 createPath : Int -> Float -> String
