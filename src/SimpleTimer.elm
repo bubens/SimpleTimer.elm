@@ -1,4 +1,121 @@
-module SimpleTimer exposing (Timer, backgroundColor, borderColor, cancel, color, create, isIdle, isPaused, isRunning, pause, start, tick, view)
+module SimpleTimer exposing
+    ( Timer
+    , create
+    , setColor, setBackgroundColor, setBorderColor
+    , start, pause, reset
+    , tick
+    , view
+    , isIdle, isRunning, isPaused, isCompleted
+    )
+
+{-| This packages provides a simple SVG-based timer.
+
+Create, customize, start, update and view a simple,
+graphical timer.
+
+The simplest application of the package:
+
+    module Main exposing (main)
+
+    import Browser
+    import Browser.Events
+    import Color
+    import Html exposing (Html)
+    import Html.Events
+    import SimpleTimer exposing (Timer)
+    import Task
+    import Time
+
+    type alias Model =
+        Timer
+
+    type Msg
+        = StartButtonClicked
+        | StartTimer Time.Posix
+        | TickTimer Time.Posix
+
+    init : Model
+    init =
+        SimpleTimer.create 5000
+            |> SimpleTimer.setColor Color.darkPurple
+            |> SimpleTimer.setBorderColor Color.black
+            |> SimpleTimer.setBackgroundColor Color.lightPurple
+
+    update : Msg -> Model -> ( Model, Cmd Msg )
+    update msg model =
+        case msg of
+            StartButtonClicked ->
+                ( model, Task.perform StartTimer Time.now )
+
+            StartTimer now ->
+                ( SimpleTimer.start now model, Cmd.none )
+
+            TickTimer now ->
+                ( SimpleTimer.tick now model, Cmd.none )
+
+    view : Model -> Html Msg
+    view model =
+        Html.div
+            []
+            [ SimpleTimer.view 240 model
+            , Html.button
+                [ Html.Events.onClick StartButtonClicked ]
+                [ Html.text "Start" ]
+            ]
+
+    subscriptions : Model -> Sub Msg
+    subscriptions model =
+        if SimpleTimer.isRunning model then
+            Browser.Events.onAnimationFrame TickTimer
+
+        else
+            Sub.none
+
+    main : Program () Model Msg
+    main =
+        Browser.element
+            { init = \_ -> ( init, Cmd.none )
+            , view = view
+            , update = update
+            , subscriptions = subscriptions
+            }
+
+
+# Types
+
+@docs Timer
+
+
+# Create
+
+@docs create
+
+
+# Customize
+
+@docs setColor, setBackgroundColor, setBorderColor
+
+
+# Handle
+
+@docs start, pause, reset
+
+
+# Update
+
+@docs tick
+
+
+# View
+
+@docs view
+
+
+# Check
+
+@docs isIdle, isRunning, isPaused, isCompleted
+
+-}
 
 import Color exposing (Color)
 import Html exposing (Html)
@@ -15,6 +132,8 @@ type State
     | Completed
 
 
+{-| Represents the Timer
+-}
 type Timer
     = Timer Properties
 
@@ -28,6 +147,8 @@ type alias Properties =
     }
 
 
+{-| True if the timer is currently running.
+-}
 isRunning : Timer -> Bool
 isRunning (Timer properties) =
     case properties.state of
@@ -38,6 +159,8 @@ isRunning (Timer properties) =
             False
 
 
+{-| True if the timer is currently paused.
+-}
 isPaused : Timer -> Bool
 isPaused (Timer properties) =
     case properties.state of
@@ -48,20 +171,36 @@ isPaused (Timer properties) =
             False
 
 
+{-| True if the timer is idle.
+-}
 isIdle : Timer -> Bool
 isIdle (Timer properties) =
     properties.state == Idle
 
 
+{-| True if the timer is completed.
+-}
 isCompleted : Timer -> Bool
 isCompleted (Timer properties) =
     properties.state == Completed
 
 
+{-| Create a timer with a duration in miliseconds.
+
+Negative durations will be handled as their absolute.
+Zero milisecond timer is allowed but completes immediatly.
+
+Preset colors are from the [avh4/elm-color](https://package.elm-lang.org/packages/avh4/elm-color/latest/) package:
+
+  - color: lightOrange
+  - borderColor: darkOrange
+  - background: lightGrey
+
+-}
 create : Int -> Timer
 create durationInMs =
     Timer
-        { duration = durationInMs
+        { duration = abs durationInMs
         , state = Idle
         , color = Color.lightOrange
         , borderColor = Color.darkOrange
@@ -69,30 +208,60 @@ create durationInMs =
         }
 
 
-color : Color -> Timer -> Timer
-color newColor (Timer properties) =
+{-| Set color.
+
+SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
+
+-}
+setColor : Color -> Timer -> Timer
+setColor newColor (Timer properties) =
     Timer
         { properties
             | color = newColor
         }
 
 
-backgroundColor : Color -> Timer -> Timer
-backgroundColor newBackgroundColor (Timer properties) =
+{-| Set backgroundColor.
+
+SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
+
+-}
+setBackgroundColor : Color -> Timer -> Timer
+setBackgroundColor newBackgroundColor (Timer properties) =
     Timer
         { properties
             | backgroundColor = newBackgroundColor
         }
 
 
-borderColor : Color -> Timer -> Timer
-borderColor newBorderColor (Timer properties) =
+{-| Set borderColor.
+
+SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
+
+-}
+setBorderColor : Color -> Timer -> Timer
+setBorderColor newBorderColor (Timer properties) =
     Timer
         { properties
             | borderColor = newBorderColor
         }
 
 
+{-| Start the Time.
+
+To start the timer needs the current Posix-Timestamp.
+A simple way to do this:
+
+    update : Model -> Msg -> ( Model, Cmd Msg )
+    update model msg =
+        case msg of
+            StartButtonClicked ->
+                ( model, Task.perform StartTimer Time.now )
+
+            StartTimer now ->
+                ( SimpleTimer.start now model.timer, Cmd.none )
+
+-}
 start : Posix -> Timer -> Timer
 start t (Timer properties) =
     case properties.state of
@@ -115,11 +284,28 @@ start t (Timer properties) =
                 }
 
 
-cancel : Timer -> Timer
-cancel (Timer properties) =
+{-| Resets the timer.
+-}
+reset : Timer -> Timer
+reset (Timer properties) =
     Timer { properties | state = Idle }
 
 
+{-| Pause the timer.
+
+To pause the timer needs the current Posix-Timestamp.
+A simple way to do this:
+
+    update : Model -> Msg -> ( Model, Cmd Msg )
+    update model msg =
+        case msg of
+            PauseButtonClicked ->
+                ( model, Task.perform PauseTimer Time.now )
+
+            PauseTimer now ->
+                ( SimpleTimer.pause now model.timer, Cmd.none )
+
+-}
 pause : Posix -> Timer -> Timer
 pause now (Timer properties) =
     case properties.state of
@@ -138,6 +324,24 @@ pause now (Timer properties) =
             Timer properties
 
 
+{-| Update the timer.
+
+Update by subscribing to onAnimationFrame for the
+smoothest animation:
+
+    subscriptions : Model -> Sub Msg
+    subscriptions model =
+        if (SimpleTimer.isRunning model.timer) then
+            Browser.Events.onAnimationFrame (\posix -> TickTimer posix)
+        else
+            Sub.none
+
+    update : Model -> (Model, Cmd msg)
+    update model =
+        TickTimer posix ->
+            SimpleTimer.tick posix model.timer
+
+-}
 tick : Posix -> Timer -> Timer
 tick now (Timer properties) =
     case properties.state of
@@ -162,6 +366,8 @@ tick now (Timer properties) =
             Timer properties
 
 
+{-| View the timer as SVG with specific width
+-}
 view : Int -> Timer -> Html msg
 view width (Timer properties) =
     let
@@ -187,6 +393,18 @@ view width (Timer properties) =
                     []
                 ]
 
+            Idle ->
+                [ Svg.circle
+                    [ Attr.cx (String.fromFloat center)
+                    , Attr.cy (String.fromFloat center)
+                    , Attr.r (String.fromFloat (center - 5))
+                    , Attr.fill (Color.toCssString properties.color)
+                    , Attr.strokeWidth "8"
+                    , Attr.stroke (Color.toCssString properties.borderColor)
+                    ]
+                    []
+                ]
+
             _ ->
                 let
                     ( now, started ) =
@@ -201,7 +419,11 @@ view width (Timer properties) =
                                 ( properties.duration, 0 )
 
                     fraction =
-                        toFloat (now - started) / toFloat properties.duration
+                        if properties.duration == 0 then
+                            0
+
+                        else
+                            toFloat (now - started) / toFloat properties.duration
                 in
                 [ Svg.circle
                     [ Attr.cx (String.fromFloat center)
