@@ -5,26 +5,14 @@ module SimpleTimer exposing
     , start, pause, reset
     , tick
     , view
-    , isIdle, isRunning, isPaused, isCompleted
+    , elapsed, duration, isIdle, isRunning, isPaused, isCompleted
     )
 
-{-| This packages provides a simple SVG-based timer.
+{-| A simple timer rendered as an SVG graphic.
 
-Create, customize, start, update and view a simple,
-graphical timer.
+Create, customize, start, update, and display a timer.
 
-The simplest application of the package:
-
-    module Main exposing (main)
-
-    import Browser
-    import Browser.Events
-    import Color
-    import Html exposing (Html)
-    import Html.Events
-    import SimpleTimer exposing (Timer)
-    import Task
-    import Time
+The following example shows a basic application:
 
     type alias Model =
         Timer
@@ -71,15 +59,6 @@ The simplest application of the package:
         else
             Sub.none
 
-    main : Program () Model Msg
-    main =
-        Browser.element
-            { init = \_ -> ( init, Cmd.none )
-            , view = view
-            , update = update
-            , subscriptions = subscriptions
-            }
-
 
 # Types
 
@@ -111,9 +90,9 @@ The simplest application of the package:
 @docs view
 
 
-# Check
+# Query
 
-@docs isIdle, isRunning, isPaused, isCompleted
+@docs elapsed, duration, isIdle, isRunning, isPaused, isCompleted
 
 -}
 
@@ -132,7 +111,7 @@ type State
     | Completed
 
 
-{-| Represents the Timer
+{-| Represents a timer.
 -}
 type Timer
     = Timer Properties
@@ -147,7 +126,7 @@ type alias Properties =
     }
 
 
-{-| True if the timer is currently running.
+{-| True if the timer is running.
 -}
 isRunning : Timer -> Bool
 isRunning (Timer properties) =
@@ -159,7 +138,7 @@ isRunning (Timer properties) =
             False
 
 
-{-| True if the timer is currently paused.
+{-| True if the timer is paused.
 -}
 isPaused : Timer -> Bool
 isPaused (Timer properties) =
@@ -185,12 +164,37 @@ isCompleted (Timer properties) =
     properties.state == Completed
 
 
-{-| Create a timer with a duration in miliseconds.
+{-| Returns the timer's duration in miliseconds.
+-}
+duration : Timer -> Int
+duration (Timer properties) =
+    properties.duration
 
-Negative durations will be handled as their absolute.
-Zero milisecond timer is allowed but completes immediatly.
 
-Preset colors are from the [avh4/elm-color](https://package.elm-lang.org/packages/avh4/elm-color/latest/) package:
+{-| Returns elapsed time in miliseconds.
+-}
+elapsed : Timer -> Int
+elapsed (Timer properties) =
+    case properties.state of
+        Idle ->
+            0
+
+        Running { started, now } ->
+            Time.posixToMillis now - Time.posixToMillis started
+
+        Paused p ->
+            p.elapsed
+
+        Completed ->
+            properties.duration
+
+
+{-| Creates a timer with the specified duration in milliseconds.
+
+Negative durations are treated as their absolute values. A duration of zero is
+allowed; the timer completes immediately.
+
+The default colors, from the [avh4/elm-color](https://package.elm-lang.org/packages/avh4/elm-color/latest/) package, are:
 
   - color: lightOrange
   - borderColor: darkOrange
@@ -208,7 +212,7 @@ create durationInMs =
         }
 
 
-{-| Set color.
+{-| Sets the main color of the timer graphic.
 
 SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
 
@@ -221,7 +225,7 @@ setColor newColor (Timer properties) =
         }
 
 
-{-| Set backgroundColor.
+{-| Sets the background color of the timer graphic.
 
 SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
 
@@ -234,7 +238,7 @@ setBackgroundColor newBackgroundColor (Timer properties) =
         }
 
 
-{-| Set borderColor.
+{-| Sets the color of the border around the timer graphic.
 
 SimpleTimer uses [avh4/elm-colors](https://package.elm-lang.org/packages/avh4/elm-color/latest/) for all things colors.
 
@@ -247,10 +251,9 @@ setBorderColor newBorderColor (Timer properties) =
         }
 
 
-{-| Start the Time.
+{-| Starts the timer using the current POSIX timestamp.
 
-To start the timer needs the current Posix-Timestamp.
-A simple way to do this:
+For example, request the current time with `Time.now`, then pass it to `start`.
 
     update : Model -> Msg -> ( Model, Cmd Msg )
     update model msg =
@@ -284,17 +287,16 @@ start t (Timer properties) =
                 }
 
 
-{-| Resets the timer.
+{-| Resets the timer to its initial state while preserving its duration.
 -}
 reset : Timer -> Timer
 reset (Timer properties) =
     Timer { properties | state = Idle }
 
 
-{-| Pause the timer.
+{-| Pauses the timer using the current POSIX timestamp.
 
-To pause the timer needs the current Posix-Timestamp.
-A simple way to do this:
+For example, request the current time with `Time.now`, then pass it to `pause`:
 
     update : Model -> Msg -> ( Model, Cmd Msg )
     update model msg =
@@ -304,6 +306,8 @@ A simple way to do this:
 
             PauseTimer now ->
                 ( SimpleTimer.pause now model.timer, Cmd.none )
+
+To resume the timer, call `start` with the current timestamp.
 
 -}
 pause : Posix -> Timer -> Timer
@@ -324,10 +328,10 @@ pause now (Timer properties) =
             Timer properties
 
 
-{-| Update the timer.
+{-| Updates the timer with the current POSIX timestamp.
 
-Update by subscribing to onAnimationFrame for the
-smoothest animation:
+For smooth animation, subscribe to `Browser.Events.onAnimationFrame` while the
+timer is running.
 
     subscriptions : Model -> Sub Msg
     subscriptions model =
@@ -366,7 +370,7 @@ tick now (Timer properties) =
             Timer properties
 
 
-{-| View the timer as SVG with specific width
+{-| Displays the timer as an SVG graphic with the specified width.
 -}
 view : Int -> Timer -> Html msg
 view width (Timer properties) =
