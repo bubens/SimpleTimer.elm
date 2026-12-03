@@ -1,7 +1,7 @@
 {
     "type": "package",
     "name": "bubens/simple-timer",
-    "summary": "Simple graphical timer in SVG.",
+    "summary": "Simple graphical timer using SVG.",
     "license": "MIT",
     "version": "0.0.0",
     "exposed-modules": [
@@ -17,5 +17,7 @@
         "elm/svg": "1.0.1 <= v < 2.0.0",
         "elm/time": "1.0.0 <= v < 2.0.0"
     },
-    "test-dependencies": {}
+    "test-dependencies": {
+        "elm-explorations/test": "2.2.1 <= v < 3.0.0"
+    }
 }

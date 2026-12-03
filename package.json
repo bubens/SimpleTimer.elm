@@ -1,0 +1,22 @@
+{
+  "name": "simpletimer-testing",
+  "version": "1.0.0",
+  "description": "Run the SimpleTimer tests.",
+  "main": "index.js",
+  "scripts": {
+    "test": "npx elm-test"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/bubens/SimpleTimer.elm.git"
+  },
+  "author": "Henning P. Beyer <bubens@unpunk.de>",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/bubens/SimpleTimer.elm/issues"
+  },
+  "homepage": "https://github.com/bubens/SimpleTimer.elm#readme",
+  "dependencies": {
+    "elm-test": "^0.19.3-0"
+  }
+}
