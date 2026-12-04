@@ -4,7 +4,7 @@
   "description": "Run the SimpleTimer tests.",
   "main": "index.js",
   "scripts": {
-    "test": "npx elm-test"
+    "test": "npx elm-test-rs -v"
   },
   "repository": {
     "type": "git",
@@ -17,6 +17,6 @@
   },
   "homepage": "https://github.com/bubens/SimpleTimer.elm#readme",
   "dependencies": {
-    "elm-test": "^0.19.3-0"
+    "elm-test-rs": "^3.2.0-0"
   }
 }
