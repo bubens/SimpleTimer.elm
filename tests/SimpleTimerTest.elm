@@ -25,7 +25,7 @@ querying =
                 SimpleTimer.create t
                     |> SimpleTimer.duration
                     |> Expect.equal (abs t)
-        , Test.fuzz (Fuzz.intRange 0 1000) "Ellapsed" <|
+        , Test.fuzz (Fuzz.intRange 0 1000) "Elapsed" <|
             \t ->
                 SimpleTimer.start (Time.millisToPosix 0) testTimer
                     |> SimpleTimer.tick (Time.millisToPosix t)
