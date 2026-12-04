@@ -191,8 +191,8 @@ elapsed (Timer properties) =
 
 {-| Creates a timer with the specified duration in milliseconds.
 
-Negative durations are treated as their absolute values. A duration of zero is
-allowed; the timer completes immediately.
+Negative durations are treated as their absolute values. A duration
+of zero is allowed; the timer completes immediately when started.
 
 The default colors, from the [avh4/elm-color](https://package.elm-lang.org/packages/avh4/elm-color/latest/) package, are:
 
@@ -253,6 +253,8 @@ setBorderColor newBorderColor (Timer properties) =
 
 {-| Starts the timer using the current POSIX timestamp.
 
+If the timer has a duration of zero, it completes immediately.
+
 For example, request the current time with `Time.now`, then pass it to `start`.
 
     update : Model -> Msg -> ( Model, Cmd Msg )
@@ -283,7 +285,12 @@ start t (Timer properties) =
         _ ->
             Timer
                 { properties
-                    | state = Running { started = t, now = t }
+                    | state =
+                        if properties.duration == 0 then
+                            Completed
+
+                        else
+                            Running { started = t, now = t }
                 }
 
 
