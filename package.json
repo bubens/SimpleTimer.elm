@@ -18,5 +18,8 @@
   "homepage": "https://github.com/bubens/SimpleTimer.elm#readme",
   "dependencies": {
     "elm-test-rs": "^3.2.0-0"
+  },
+  "devDependencies": {
+    "elm": "^0.19.3-0"
   }
 }
