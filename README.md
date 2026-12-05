@@ -1,16 +1,29 @@
-SimpleTimer
-===========
+[![Tests](https://github.com/bubens/SimpleTimer.elm/actions/workflows/tests.yml/badge.svg)](https://github.com/bubens/SimpleTimer.elm/actions/workflows/tests.yml)
 
-Simple elm package to create and handle circular Timers.
 
-Example
--------
+# SimpleTimer
+The  package provides a lightweight, customizable countdown timer for Elm, rendered as an SVG progress circle. Create, start, pause, reset, and update timers using timestamps from your app’s clock.
 
-Clone the repo, goto `SimpleTimer.elm/example` and run `elm reactor`.
 
+## Installation
+Install the package
 ```sh
-git clone https://github.com/bubens/SimpleTimer.elm.git
-cd SimpleTimer.elm/example
+elm install bubens/simple-timer
+```
+Run the tests:
+```sh
+npm install
+npm run test
+```
+
+## Documentation
+See the [package documentation] on elm-packages once it's published.
+
+
+## Examples
+See more examples code in the `examples/` folder.
+Usage:
+```sh
+cd examples
 elm reactor
 ```
-Follow the url (usually `http://localhost:3000`) to see the timer in action.
