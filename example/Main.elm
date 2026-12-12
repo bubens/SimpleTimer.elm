@@ -14,12 +14,15 @@ type alias Model
 
 type Msg
     = StartButtonClicked
+    | ResetButtonClicked
+    | PauseButtonClicked
     | StartTimer Time.Posix
+    | PauseTimer Time.Posix
     | TickTimer Time.Posix
 
 init : Model
 init =
-    SimpleTimer.create 5000
+    SimpleTimer.create 10000
         |> SimpleTimer.setColor Color.darkPurple
         |> SimpleTimer.setBorderColor Color.black
         |> SimpleTimer.setBackgroundColor Color.lightPurple
@@ -29,21 +32,54 @@ update msg model =
     case msg of
         StartButtonClicked ->
             ( model, Task.perform StartTimer Time.now )
+        ResetButtonClicked ->
+            (SimpleTimer.reset model, Cmd.none)
+        
+        PauseButtonClicked ->
+            (model, Task.perform PauseTimer Time.now)
 
         StartTimer now ->
             ( SimpleTimer.start now model, Cmd.none )
+        
+        PauseTimer now ->
+            (SimpleTimer.pause now model, Cmd.none)
 
         TickTimer now ->
             ( SimpleTimer.tick now model, Cmd.none )
+        
 
 view : Model -> Html Msg
 view model =
     Html.div
         []
-        [ SimpleTimer.view 240 model
-        , Html.button
-            [ Html.Events.onClick StartButtonClicked ]
-            [ Html.text "Start" ]
+        [ 
+            SimpleTimer.setBorderWidth 1 model
+                |> SimpleTimer.setBackgroundColor Color.white
+                |> SimpleTimer.setColor Color.grey
+                |> SimpleTimer.setBorderColor Color.black
+                |> SimpleTimer.view 100
+        , SimpleTimer.setBorderWidth 0.5 model
+                |> SimpleTimer.setBackgroundColor Color.lightOrange
+                |> SimpleTimer.setColor Color.orange
+                |> SimpleTimer.setBorderColor Color.darkOrange
+                |> SimpleTimer.view 240 
+        , SimpleTimer.setBorderWidth 0.2 model
+                |> SimpleTimer.setBackgroundColor (Color.rgb255 63 245 210)
+                |> SimpleTimer.setColor  (Color.rgb255 255 93 143)
+                |> SimpleTimer.setBorderColor (Color.rgb255 24 18 48)
+                |> SimpleTimer.view 480 
+        , Html.div
+            []
+            [
+                Html.button
+                    [ Html.Events.onClick StartButtonClicked ]
+                    [ Html.text "Start" ]
+                , Html.button 
+                    [Html.Events.onClick PauseButtonClicked ]
+                    [ Html.text "Pause"]
+                , Html.button
+                    [ Html.Events.onClick ResetButtonClicked ]
+                    [ Html.text "Reset" ]]
         ]
 
 subscriptions : Model -> Sub Msg
