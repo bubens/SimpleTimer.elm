@@ -57,23 +57,27 @@ view model =
                 |> SimpleTimer.setBackgroundColor Color.white
                 |> SimpleTimer.setColor Color.grey
                 |> SimpleTimer.setBorderColor Color.black
-                |> SimpleTimer.view 100
+                |> SimpleTimer.view 320
         , SimpleTimer.setBorderWidth 0.5 model
                 |> SimpleTimer.setBackgroundColor Color.lightOrange
                 |> SimpleTimer.setColor Color.orange
                 |> SimpleTimer.setBorderColor Color.darkOrange
-                |> SimpleTimer.view 240 
-        , SimpleTimer.setBorderWidth 0.2 model
+                |> SimpleTimer.view 320
+        , SimpleTimer.setBorderWidth 0.05 model
                 |> SimpleTimer.setBackgroundColor (Color.rgb255 63 245 210)
                 |> SimpleTimer.setColor  (Color.rgb255 255 93 143)
                 |> SimpleTimer.setBorderColor (Color.rgb255 24 18 48)
-                |> SimpleTimer.view 480 
+                |> SimpleTimer.view 320
         , Html.div
             []
             [
                 Html.button
                     [ Html.Events.onClick StartButtonClicked ]
-                    [ Html.text "Start" ]
+                    [ Html.text <|
+                        if SimpleTimer.isPaused model then
+                            "Resume"
+                        else
+                            "Start" ]
                 , Html.button 
                     [Html.Events.onClick PauseButtonClicked ]
                     [ Html.text "Pause"]
