@@ -127,6 +127,13 @@ running =
                     |> SimpleTimer.tick (Time.millisToPosix 1001)
                     |> SimpleTimer.isCompleted
                     |> Expect.equal True
+        , Test.test "Timer paused after duration but before tick, completes at next tick" <|
+            \_ ->
+                SimpleTimer.start (Time.millisToPosix 0) testTimer
+                    |> SimpleTimer.pause (Time.millisToPosix 1001)
+                    |> SimpleTimer.tick (Time.millisToPosix 1002)
+                    |> SimpleTimer.isCompleted
+                    |> Expect.equal True
         , Test.test "Running timer resets" <|
             \_ ->
                 SimpleTimer.start (Time.millisToPosix 0) testTimer

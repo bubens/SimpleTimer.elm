@@ -400,6 +400,16 @@ tick now (Timer properties) =
                         | state = Running { started | now = now }
                     }
 
+        Paused prop ->
+            if prop.elapsed >= properties.duration then
+                Timer
+                    { properties
+                        | state = Completed
+                    }
+
+            else
+                Timer properties
+
         _ ->
             Timer properties
 
