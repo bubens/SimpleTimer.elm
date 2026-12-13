@@ -1,7 +1,7 @@
 module SimpleTimer exposing
     ( Timer
     , create
-    , setColor, setBackgroundColor, setBorderColor
+    , setColor, setBackgroundColor, setBorderColor, setBorderWidth
     , start, pause, reset
     , tick
     , view
@@ -72,7 +72,7 @@ The following example shows a basic application:
 
 # Customize
 
-@docs setColor, setBackgroundColor, setBorderColor
+@docs setColor, setBackgroundColor, setBorderColor, setBorderWidth
 
 
 # Handle
@@ -123,6 +123,7 @@ type alias Properties =
     , color : Color
     , borderColor : Color
     , backgroundColor : Color
+    , borderWidth : Float
     }
 
 
@@ -209,6 +210,31 @@ create durationInMs =
         , color = Color.lightOrange
         , borderColor = Color.darkOrange
         , backgroundColor = Color.lightGrey
+        , borderWidth = 0.8
+        }
+
+
+{-| Sets the width of the outer border of the timer graphic.
+
+Sets the border width. Values from 0 to 1 are treated as ratios
+of the element’s width: 0 means no border, and 1 means a border
+equal to 10% of the width. Negative values specify an absolute
+border width using their magnitude. Values above 1 are clamped to 1.
+
+-}
+setBorderWidth : Float -> Timer -> Timer
+setBorderWidth ratio (Timer properties) =
+    let
+        x =
+            if abs ratio > 1 then
+                1
+
+            else
+                abs ratio
+    in
+    Timer
+        { properties
+            | borderWidth = x
         }
 
 
@@ -383,37 +409,55 @@ view : Int -> Timer -> Html msg
 view width (Timer properties) =
     let
         viewBoxStr =
-            "0 0 " ++ String.fromInt width ++ " " ++ String.fromInt width
+            "-1 -1 102 102"
 
-        center =
-            toFloat width / 2
+        borderWidth =
+            if (properties.borderWidth * 10) > 10 then
+                10
+
+            else
+                properties.borderWidth * 10
+
+        outerCircle =
+            Svg.circle
+                [ Attr.cx "50"
+                , Attr.cy "50"
+                , Attr.r "50"
+                , Attr.strokeWidth "0"
+                , Attr.fill (Color.toCssString properties.borderColor)
+                ]
+                []
+
+        innerCircle =
+            Svg.circle
+                [ Attr.cx "50"
+                , Attr.cy "50"
+                , Attr.strokeWidth "0"
+                , Attr.r <| String.fromFloat (50 - borderWidth)
+                , Attr.fill (Color.toCssString properties.color)
+                ]
+                []
     in
     Svg.svg
-        [ Attr.width <| String.fromInt width
-        , Attr.height <| String.fromInt width
-        , Attr.viewBox <| viewBoxStr
+        [ Attr.width (String.fromInt width)
+        , Attr.height (String.fromInt width)
+        , Attr.viewBox viewBoxStr
         ]
         (case properties.state of
             Completed ->
                 [ Svg.circle
-                    [ Attr.cx (String.fromFloat center)
-                    , Attr.cy (String.fromFloat center)
-                    , Attr.r (String.fromFloat center)
+                    [ Attr.cx "50"
+                    , Attr.cy "50"
+                    , Attr.r "50"
+                    , Attr.strokeWidth "0"
                     , Attr.fill (Color.toCssString properties.backgroundColor)
                     ]
                     []
                 ]
 
             Idle ->
-                [ Svg.circle
-                    [ Attr.cx (String.fromFloat center)
-                    , Attr.cy (String.fromFloat center)
-                    , Attr.r (String.fromFloat (center - 5))
-                    , Attr.fill (Color.toCssString properties.color)
-                    , Attr.strokeWidth "8"
-                    , Attr.stroke (Color.toCssString properties.borderColor)
-                    ]
-                    []
+                [ outerCircle
+                , innerCircle
                 ]
 
             _ ->
@@ -436,36 +480,22 @@ view width (Timer properties) =
                         else
                             toFloat (now - started) / toFloat properties.duration
                 in
-                [ Svg.circle
-                    [ Attr.cx (String.fromFloat center)
-                    , Attr.cy (String.fromFloat center)
-                    , Attr.r (String.fromFloat (center - 5))
-                    , Attr.fill (Color.toCssString properties.color)
-                    , Attr.strokeWidth "8"
-                    , Attr.stroke (Color.toCssString properties.borderColor)
-                    ]
-                    []
+                [ outerCircle
+                , innerCircle
                 , Svg.path
-                    [ Attr.d <| createPath width fraction
+                    [ Attr.d <| createPath fraction
                     , Attr.fill (Color.toCssString properties.backgroundColor)
+                    , Attr.strokeWidth ".4"
+                    , Attr.stroke (Color.toCssString properties.backgroundColor)
                     ]
                     []
                 ]
         )
 
 
-createPath : Int -> Float -> String
-createPath width fraction =
+createPath : Float -> String
+createPath fraction =
     let
-        fwidth =
-            toFloat width
-
-        center =
-            fwidth / 2
-
-        radius =
-            center
-
         rotation =
             0
 
@@ -483,16 +513,16 @@ createPath width fraction =
             fraction * (2 * pi) - pi / 2
 
         target =
-            ( radius * cos phi + fwidth / 2
-            , radius * sin phi + fwidth / 2
+            ( 50 * cos phi + 50
+            , 50 * sin phi + 50
             )
     in
     Path.pathD
-        [ M ( center, center )
-        , L ( center, 0 )
+        [ M ( 50, 50 )
+        , L ( 50, 0 )
 
         --, M target
-        , A ( radius, radius ) rotation large clockwise target
-        , L ( center, center )
+        , A ( 50, 50 ) rotation large clockwise target
+        , L ( 50, 50 )
         , Z
         ]
