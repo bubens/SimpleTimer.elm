@@ -218,8 +218,9 @@ create durationInMs =
 
 Sets the border width. Values from 0 to 1 are treated as ratios
 of the element’s width: 0 means no border, and 1 means a border
-equal to 10% of the width. Negative values specify an absolute
-border width using their magnitude. Values above 1 are clamped to 1.
+equal to 10% of the width. Values above 1 are clamped to 1.
+Negative values are converted to their absolute values and
+processed in the same way as positive values."
 
 -}
 setBorderWidth : Float -> Timer -> Timer
