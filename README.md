@@ -21,9 +21,9 @@ See the [package documentation] on elm-packages once it's published.
 
 
 ## Examples
-See more examples code in the `examples/` folder.
+See more examples code in the `example/` folder.
 Usage:
 ```sh
-cd examples
+cd example
 elm reactor
 ```
