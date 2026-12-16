@@ -1,4 +1,4 @@
-module Main exposing (main)
+module MultipleInstances exposing (main)
 
 import Browser
 import Browser.Events
@@ -7,6 +7,7 @@ import Html.Events
 import Task
 import Color
 import SimpleTimer exposing (Timer)
+import BeautifulExample
 import Time
 
 type alias Model
@@ -23,9 +24,7 @@ type Msg
 init : Model
 init =
     SimpleTimer.create 10000
-        |> SimpleTimer.setColor Color.darkPurple
-        |> SimpleTimer.setBorderColor Color.black
-        |> SimpleTimer.setBackgroundColor Color.lightPurple
+        
 
 update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
@@ -53,9 +52,9 @@ view model =
     Html.div
         []
         [ 
-            SimpleTimer.setBorderWidth 1 model
-                |> SimpleTimer.setBackgroundColor Color.white
-                |> SimpleTimer.setColor Color.grey
+            SimpleTimer.setBorderWidth 0.1 model
+                |> SimpleTimer.setBackgroundColor Color.lightGrey
+                |> SimpleTimer.setColor Color.darkGrey
                 |> SimpleTimer.setBorderColor Color.black
                 |> SimpleTimer.view 320
         , SimpleTimer.setBorderWidth 0.5 model
@@ -63,10 +62,10 @@ view model =
                 |> SimpleTimer.setColor Color.orange
                 |> SimpleTimer.setBorderColor Color.darkOrange
                 |> SimpleTimer.view 320
-        , SimpleTimer.setBorderWidth 0.05 model
-                |> SimpleTimer.setBackgroundColor (Color.rgb255 63 245 210)
-                |> SimpleTimer.setColor  (Color.rgb255 255 93 143)
-                |> SimpleTimer.setBorderColor (Color.rgb255 24 18 48)
+        , SimpleTimer.setBorderWidth 1 model
+                |> SimpleTimer.setBackgroundColor (Color.rgb255  240 245  75)
+                |> SimpleTimer.setColor  (Color.rgb255  255  61 154)
+                |> SimpleTimer.setBorderColor (Color.rgb255  76  29 149)
                 |> SimpleTimer.view 320
         , Html.div
             []
@@ -96,7 +95,16 @@ subscriptions model =
 
 main : Program () Model Msg
 main =
-    Browser.element
+    BeautifulExample.element
+      { title = "Multiple Instances of the same timer."
+        , details =
+            Just "A single timer, controlled by one set of controls, is rendered multiple times, each with a different color or design."
+        , color = Just Color.lightPurple
+        , maxWidth = 1200
+        , githubUrl = Just "https://github.com/bubens/SimpleTimer.elm"
+        , documentationUrl = Nothing
+        }
+         
         { init = \_ -> (init, Cmd.none)
         , view = view
         , update = update
