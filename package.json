@@ -8,14 +8,14 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/bubens/SimpleTimer.elm.git"
+    "url": "git+https://github.com/bubens/simple-timer.git"
   },
   "author": "Henning P. Beyer <bubens@unpunk.de>",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/bubens/SimpleTimer.elm/issues"
+    "url": "https://github.com/bubens/simple-timer/issues"
   },
-  "homepage": "https://github.com/bubens/SimpleTimer.elm#readme",
+  "homepage": "https://github.com/bubens/simple-timer#readme",
   "dependencies": {
     "elm-test-rs": "^3.2.0-0"
   },
